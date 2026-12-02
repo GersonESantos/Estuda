@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portal do Estudante - Minhas Disciplinas</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-body: #F5F4F6;
+            --bg-surface: #FFFFFF;
+            --primary-magenta: #8A0051;
+            --dark-plum: #440026;
+            --brand-orange: #FF4D00;
+            --text-main: #18181B;
+            --text-muted: #52525B;
+            --border-color: #E4E4E7;
+            --progress-bg: #E4E4E7;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            min-height: 100vh;
+        }
+
+        /* Cabeçalho Superior */
+        header {
+            background-color: var(--bg-surface);
+            border-bottom: 1px solid var(--border-color);
+            padding: 16px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            font-size: 28px;
+            font-weight: 800;
+            color: var(--brand-orange);
+            letter-spacing: -1px;
+            text-decoration: none;
+        }
+
+        .course-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .course-info span {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .course-info strong {
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        .user-actions {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .accessibility-btn {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background-color: var(--primary-magenta);
+            color: white;
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .accessibility-btn:hover {
+            transform: scale(1.08);
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-muted);
+        }
+
+        .avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background-color: #18181B;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        /* Container Principal */
+        main {
+            max-width: 1320px;
+            margin: 0 auto;
+            padding: 36px 40px;
+        }
+
+        /* Barra de Título e Filtro de Período */
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .page-title {
+            font-size: 24px;
+            font-weight: 700;
+        }
+
+        .period-selector {
+            background-color: #EBE9ED;
+            border: 1px solid transparent;
+            border-radius: 8px;
+            padding: 8px 14px;
+            min-width: 240px;
+            position: relative;
+            transition: border-color 0.2s;
+        }
+
+        .period-selector:hover {
+            border-color: #D4D4D8;
+        }
+
+        .period-selector label {
+            display: block;
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-bottom: 2px;
+        }
+
+        .period-selector select {
+            width: 100%;
+            background: transparent;
+            border: none;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-main);
+            outline: none;
+            cursor: pointer;
+        }
+
+        /* Painel de Resumo de Progresso */
+        .summary-bar {
+            background-color: var(--bg-surface);
+            border-radius: 12px;
+            padding: 20px 24px;
+            display: grid;
+            grid-template-columns: 1.2fr 1fr 1fr 1fr;
+            gap: 20px;
+            align-items: center;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+            margin-bottom: 28px;
+        }
+
+        .overall-progress-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .info-icon {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            border: 1px solid var(--text-muted);
+            color: var(--text-muted);
+            font-size: 11px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: help;
+        }
+
+        .progress-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 6px;
+        }
+
+        .progress-track {
+            flex: 1;
+            height: 5px;
+            background-color: var(--progress-bg);
+            border-radius: 99px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background-color: var(--primary-magenta);
+            border-radius: 99px;
+            transition: width 0.5s ease;
+        }
+
+        .progress-percent {
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-muted);
+        }
+
+        .progress-status {
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        .metric-box {
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 14px 18px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .metric-icon {
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+        }
+
+        .metric-details strong {
+            display: block;
+            font-size: 15px;
+            font-weight: 700;
+        }
+
+        .metric-details span {
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        /* Grade de Cartões (Disciplinas) */
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+        }
+
+        .card {
+            background-color: var(--bg-surface);
+            border-radius: 12px;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            min-height: 225px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.06);
+        }
+
+        /* Cartão Destaque: Continue de onde parou */
+        .card-featured {
+            background-color: var(--dark-plum);
+            color: #FFFFFF;
+        }
+
+        .featured-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+
+        .featured-label {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 13px;
+            opacity: 0.9;
+            margin-bottom: 10px;
+        }
+
+        .featured-title {
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        .btn-circle-white {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: #FFFFFF;
+            color: var(--dark-plum);
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            flex-shrink: 0;
+            transition: transform 0.2s;
+        }
+
+        .btn-circle-white:hover {
+            transform: scale(1.08);
+        }
+
+        .featured-footer {
+            border-top: 1px solid rgba(255, 255, 255, 0.12);
+            padding-top: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+            opacity: 0.9;
+        }
+
+        /* Cartões Padrão de Disciplinas */
+        .card-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .modality-tag {
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        .subject-title {
+            font-size: 20px;
+            font-weight: 700;
+            line-height: 1.3;
+            margin-bottom: 24px;
+        }
+
+        .card-bottom {
+            margin-top: auto;
+        }
+
+        .card-footer-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 16px;
+        }
+
+        .card-stats {
+            display: flex;
+            gap: 16px;
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        .stat-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .btn-circle-magenta {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: var(--primary-magenta);
+            color: #FFFFFF;
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: background-color 0.2s, transform 0.2s;
+        }
+
+        .btn-circle-magenta:hover {
+            background-color: #6E0040;
+            transform: scale(1.08);
+        }
+
+        /* Toast de Notificação */
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            background-color: #18181B;
+            color: white;
+            padding: 12px 20px;
+            border-radius: 8px;
+            font-size: 14px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            opacity: 0;
+            transform: translateY(15px);
+            transition: all 0.3s ease;
+            pointer-events: none;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Responsividade */
+        @media (max-width: 1024px) {
+            .summary-bar {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .cards-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 680px) {
+            header {
+                padding: 16px 20px;
+            }
+
+            main {
+                padding: 24px 20px;
+            }
+
+            .summary-bar,
+            .cards-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Cabeçalho -->
+    <header>
+        <a href="#" class="logo">wyden</a>
+
+        <div class="course-info">
+            <span>Cursando:</span>
+            <strong>Ciência da Computação</strong>
+        </div>
+
+        <div class="user-actions">
+            <button class="accessibility-btn" title="Opções de Acessibilidade"
+                onclick="showToast('Menu de acessibilidade aberto')">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="5" r="2" />
+                    <path d="M5 9h14M12 9v6m-3 6 3-6 3 6" />
+                </svg>
+            </button>
+            <div class="user-profile" onclick="showToast('Perfil de Gerson Santos')">
+                <div class="avatar">GS</div>
+                <span>GERSON SANTOS</span>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="m6 9 6 6 6-6" />
+                </svg>
+            </div>
+        </div>
+    </header>
+
+    <!-- Conteúdo Principal -->
+    <main>
+        <div class="page-header">
+            <h1 class="page-title">Minhas Disciplinas</h1>
+
+            <div class="period-selector">
+                <label for="periodSelect">Período</label>
+                <select id="periodSelect" onchange="renderDashboard(this.value)">
+                    <option value="2026.2">2026.2 - Em andamento</option>
+                    <option value="2026.1">2026.1 - Concluído</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Barra de Resumo -->
+        <section class="summary-bar" id="summaryBar"></section>
+
+        <!-- Grid de Disciplinas -->
+        <section class="cards-grid" id="cardsGrid"></section>
+    </main>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+        // Base de dados simulada para os períodos
+        const academicData = {
+            "2026.2": {
+                overallPercent: 56,
+                statusText: "Ótimo progresso",
+                contents: "27/51",
+                exercises: "0/5",
+                mockExams: "10/10",
+                featured: {
+                    lesson: "1. Introdução",
+                    subject: "Ciencia de Dados em Python"
+                },
+                subjects: [
+                    {
+                        modality: "Ao Vivo",
+                        title: "Desenvolvimento Rapido de Aplicacoes em Python",
+                        progress: 64,
+                        contents: "7/7",
+                        exercises: "0/5",
+                        mockExams: "2/2"
+                    },
+                    {
+                        modality: "Ao Vivo",
+                        title: "Ciencia de Dados em Python",
+                        progress: 100,
+                        contents: "5/5",
+                        exercises: null,
+                        mockExams: "2/2"
+                    },
+                    {
+                        modality: "Digital (Ead)",
+                        title: "Informa Enade",
+                        progress: 20,
+                        contents: "1/5",
+                        exercises: null,
+                        mockExams: "1/2"
+                    },
+                    {
+                        modality: "Ao Vivo",
+                        title: "Simulação de Sistemas Computacionais",
+                        progress: 75,
+                        contents: "9/12",
+                        exercises: null,
+                        mockExams: "3/3"
+                    },
+                    {
+                        modality: "Ao Vivo",
+                        title: "Compiladores",
+                        progress: 40,
+                        contents: "5/12",
+                        exercises: null,
+                        mockExams: "2/2"
+                    }
+                ]
+            },
+            "2026.1": {
+                overallPercent: 100,
+                statusText: "Período concluído com sucesso",
+                contents: "48/48",
+                exercises: "12/12",
+                mockExams: "8/8",
+                featured: {
+                    lesson: "Revisão Final",
+                    subject: "Algoritmos em Grafos"
+                },
+                subjects: [
+                    {
+                        modality: "Ao Vivo",
+                        title: "Algoritmos em Grafos",
+                        progress: 100,
+                        contents: "16/16",
+                        exercises: "4/4",
+                        mockExams: "3/3"
+                    },
+                    {
+                        modality: "Ao Vivo",
+                        title: "Administração de Banco de Dados",
+                        progress: 100,
+                        contents: "16/16",
+                        exercises: "4/4",
+                        mockExams: "3/3"
+                    },
+                    {
+                        modality: "Digital (Ead)",
+                        title: "Computação em Nuvem",
+                        progress: 100,
+                        contents: "16/16",
+                        exercises: "4/4",
+                        mockExams: "2/2"
+                    }
+                ]
+            }
+        };
+
+        // Ícones SVG reutilizáveis
+        const icons = {
+            doc: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>`,
+            list: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg>`,
+            exam: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="m9 11 2 2 4-4M8 16h8"/></svg>`,
+            arrow: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>`,
+            nav: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>`,
+            book: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>`
+        };
+
+        function renderDashboard(period) {
+            const data = academicData[period];
+
+            // 1. Renderiza Barra de Resumo
+            document.getElementById("summaryBar").innerHTML = `
+        <div>
+          <div class="overall-progress-header">
+            <span>Progresso no período</span>
+            <span class="info-icon" title="Média calculada com base nos conteúdos e simulados concluídos">i</span>
+          </div>
+          <div class="progress-row">
+            <div class="progress-track">
+              <div class="progress-fill" style="width: ${data.overallPercent}%"></div>
+            </div>
+            <span class="progress-percent">${data.overallPercent}%</span>
+          </div>
+          <div class="progress-status">${data.statusText}</div>
+        </div>
+
+        <div class="metric-box">
+          <div class="metric-icon">${icons.doc}</div>
+          <div class="metric-details">
+            <strong>${data.contents}</strong>
+            <span>Conteúdos</span>
+          </div>
+        </div>
+
+        <div class="metric-box">
+          <div class="metric-icon">${icons.list}</div>
+          <div class="metric-details">
+            <strong>${data.exercises}</strong>
+            <span>Lista de Exercícios</span>
+          </div>
+        </div>
+
+        <div class="metric-box">
+          <div class="metric-icon">${icons.exam}</div>
+          <div class="metric-details">
+            <strong>${data.mockExams}</strong>
+            <span>Simulados</span>
+          </div>
+        </div>
+      `;
+
+            // 2. Renderiza Cartão em Destaque ("Continue de onde parou")
+            let cardsHTML = `
+        <article class="card card-featured">
+          <div class="featured-top">
+            <div>
+              <div class="featured-label">${icons.nav} Continue de onde parou</div>
+              <h2 class="featured-title">${data.featured.lesson}</h2>
+            </div>
+            <button class="btn-circle-white" title="Retomar aula" onclick="showToast('Abrindo: ${data.featured.lesson} - ${data.featured.subject}')">
+              ${icons.arrow}
+            </button>
+          </div>
+          <div class="featured-footer">
+            ${icons.book}
+            <span>${data.featured.subject}</span>
+          </div>
+        </article>
+      `;
+
+            // 3. Renderiza Cartões das Disciplinas
+            data.subjects.forEach(sub => {
+                cardsHTML += `
+          <article class="card">
+            <div>
+              <div class="card-top">
+                <span class="modality-tag">${sub.modality}</span>
+                <span class="info-icon" title="Informações da disciplina ${sub.title}">i</span>
+              </div>
+              <h2 class="subject-title">${sub.title}</h2>
+            </div>
+
+            <div class="card-bottom">
+              <div class="progress-row">
+                <div class="progress-track">
+                  <div class="progress-fill" style="width: ${sub.progress}%"></div>
+                </div>
+                <span class="progress-percent">${sub.progress}%</span>
+              </div>
+
+              <div class="card-footer-actions">
+                <div class="card-stats">
+                  <span class="stat-item" title="Conteúdos">${icons.doc} ${sub.contents}</span>
+                  ${sub.exercises ? `<span class="stat-item" title="Lista de Exercícios">${icons.list} ${sub.exercises}</span>` : ''}
+                  <span class="stat-item" title="Simulados">${icons.exam} ${sub.mockExams}</span>
+                </div>
+
+                <button class="btn-circle-magenta" title="Acessar disciplina" onclick="showToast('Acessando disciplina: ${sub.title}')">
+                  ${icons.arrow}
+                </button>
+              </div>
+            </div>
+          </article>
+        `;
+            });
+
+            document.getElementById("cardsGrid").innerHTML = cardsHTML;
+        }
+
+        // Função de feedback visual ao clicar nos botões
+        function showToast(message) {
+            const toast = document.getElementById("toast");
+            toast.textContent = message;
+            toast.classList.add("show");
+            setTimeout(() => toast.classList.remove("show"), 3000);
+        }
+
+        // Inicializa a tela com o período padrão
+        renderDashboard("2026.2");
+    </script>
+</body>
+
+</html>
